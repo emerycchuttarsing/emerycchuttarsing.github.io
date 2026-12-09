@@ -1,0 +1,785 @@
+---
+const principle = [
+  {
+    image: 'overlap',
+    label: '01 / The optical limit',
+    title: 'Too many lights at once.',
+    description:
+      'Diffraction spreads each emitter into a spot. Nearby spots overlap, hiding the individual positions.',
+    alt: 'Illustration of three fluorescent filaments blurred together by overlapping light spots.',
+  },
+  {
+    image: 'sparse',
+    label: '02 / A sparse snapshot',
+    title: 'Let only a few blink.',
+    description:
+      'Switch on a small, random subset of labels. Isolated spots can now be localized by their centers.',
+    alt: 'The same illustrative filaments with only six separated fluorescent emitters active.',
+  },
+  {
+    image: 'localized',
+    label: '03 / Accumulate positions',
+    title: 'Build the picture over time.',
+    description:
+      'Repeat activation and acquisition, then combine the estimated positions to reveal the structure.',
+    alt: 'Accumulated points resolve three illustrative filaments; crosses mark newly localized centers.',
+  },
+];
+const pipeline = [
+  {
+    label: '01 / Input',
+    title: '15,000 frames',
+    text: 'A TIFF sequence of blinking fluorescent spots.',
+    tool: 'Microscopy data',
+  },
+  {
+    label: '02 / Segmentation',
+    title: 'Keep isolated spots',
+    text: 'Adaptive thresholding, then filtering by connected-region area.',
+    tool: 'MATLAB',
+  },
+  {
+    label: '03 / Localization',
+    title: 'Pixels → coordinates',
+    text: 'Compute each retained region’s centroid and export (x, y) positions.',
+    tool: 'MATLAB → CSV',
+  },
+  {
+    label: '04 / Reconstruction',
+    title: 'Coordinates → image',
+    text: 'Place the positions on a raster, visualize and apply final filtering.',
+    tool: 'NumPy · Pillow · Matplotlib',
+  },
+];
+---
+
+<div class="microscopy-overview">
+  <section class="research-context" aria-labelledby="imaging-for-research">
+    <div class="research-copy">
+      <p class="eyebrow">Paris · Research experience · 2021–2022</p>
+      <div class="institutes">
+        <a href="https://www.institutimagine.org/en/understanding-and-treating-genetic-diseases-51">
+          Institut <strong>Imagine</strong>
+          <span>Genetic diseases</span>
+        </a>
+        <span class="institute-divider" aria-hidden="true">
+          /
+        </span>
+        <a href="https://research.pasteur.fr/fr/network/institut-pasteur-paris-france/">
+          Institut <strong>Pasteur</strong>
+          <span>Biomedical research</span>
+        </a>
+      </div>
+      <h2 id="imaging-for-research">
+        Seeing cellular structures.
+        <br />
+        <em>Supporting medical research.</em>
+      </h2>
+      <p>
+        My contribution to research on{' '}
+        <strong>childhood genetic diseases</strong> was through experimental
+        imaging and image processing. During this TIPE project, I exchanged with
+        researchers, carried out experiments on site at both institutes, and
+        processed images for stochastic reconstruction.
+      </p>
+      <p>
+        At Imagine, I also worked with the teams on fluorescence microscopy
+        experiments involving zebrafish. The reconstruction study presented here
+        focuses on <strong>microtubule images</strong>.
+      </p>
+    </div>
+    <figure class="lab-photo">
+      <img
+        src="/media/microscopy/microscope.jpg"
+        alt="Fluorescence microscope and optical equipment photographed for the TIPE presentation."
+        width="468"
+        height="624"
+      />
+      <figcaption>
+        The experimental setup, from my TIPE presentation.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="storm-principle" aria-labelledby="stochastic-microscopy">
+    <header class="section-heading">
+      <div>
+        <p class="eyebrow">
+          STORM / Stochastic Optical Reconstruction Microscopy
+        </p>
+        <h2 id="stochastic-microscopy">
+          Random in time.
+          <br />
+          <em>Precise in space.</em>
+        </h2>
+      </div>
+      <p>
+        The key idea is to separate emissions <strong>in time</strong> before
+        reconstructing them in space. STORM, introduced by Rust, Bates and
+        Zhuang in 2006, uses photoswitchable fluorescent labels to make this
+        possible.
+      </p>
+    </header>
+    <div class="principle-grid">
+      {principle.map((step) => (
+        <figure>
+          <p class="eyebrow">{step.label}</p>
+          <img
+            src={`/media/microscopy/${step.image}.svg`}
+            alt={step.alt}
+            width="400"
+            height="240"
+            loading="lazy"
+          />
+          <figcaption>
+            <h3>{step.title}</h3>
+            <p>{step.description}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="source-note">
+      Schematic figures recreated to explain the principle; not experimental
+      data.{' '}
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2700296/">
+        Original STORM paper ↗
+      </a>
+    </p>
+
+    <div class="stochastic-model">
+      <div>
+        <p class="eyebrow">The stochastic mechanism</p>
+        <h3>A two-state Markov model.</h3>
+        <p>
+          A simple model lets each marker switch randomly between{' '}
+          <strong>dark</strong> and <strong>emitting</strong> states. With
+          constant transition rates, the waiting times in each state are
+          exponentially distributed.
+        </p>
+        <div
+          class="state-diagram"
+          aria-label="Dark state switches to emitting at rate k on, and emitting returns to dark at rate k off."
+        >
+          <span class="state off">
+            <i aria-hidden="true"></i>OFF
+          </span>
+          <span class="state-arrows">
+            <span>
+              k<sub>on</sub> →
+            </span>
+            <span>
+              ← k<sub>off</sub>
+            </span>
+          </span>
+          <span class="state on">
+            <i aria-hidden="true"></i>ON
+          </span>
+        </div>
+      </div>
+      <div class="math-explanation">
+        <p class="eyebrow">How often is a marker visible?</p>
+        <math
+          display="block"
+          aria-label="The stationary probability of being on is k on divided by k on plus k off."
+        >
+          <msub><mi>p</mi><mtext>on</mtext></msub><mo>=</mo><mfrac><msub><mi>k</mi><mtext>on</mtext></msub><mrow><msub><mi>k</mi><mtext>on</mtext></msub><mo>+</mo><msub><mi>k</mi><mtext>off</mtext></msub></mrow></mfrac>
+        </math>
+        <p>
+          For <strong>M independent markers</strong> in one unresolved region,
+          the number emitting at a random instant follows:
+        </p>
+        <math
+          display="block"
+          aria-label="K follows a binomial distribution with M markers and probability p on. Its expected value is M times p on."
+        >
+          <mi>K</mi><mo>∼</mo><mtext>Binomial</mtext><mo>(</mo><mi>M</mi><mo>,</mo><msub><mi>p</mi><mtext>on</mtext></msub><mo>)</mo><mspace width="1em"/><mi mathvariant="double-struck">E</mi><mo>[</mo><mi>K</mi><mo>]</mo><mo>=</mo><mi>M</mi><msub><mi>p</mi><mtext>on</mtext></msub>
+        </math>
+        <p class="math-takeaway">
+          A small ON fraction reduces overlapping spots.
+          <br />
+          <strong>The trade-off: more frames to sample the structure.</strong>
+        </p>
+      </div>
+      <p class="model-note">
+        Explanatory model at stationarity, with independent markers and
+        negligible bleaching. Real photophysics and camera exposure add
+        complexity. These rates were not estimated in my project.{' '}
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8511164/">
+          Model reference ↗
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section
+    class="reconstruction-pipeline"
+    aria-labelledby="microscopy-pipeline"
+  >
+    <header class="section-heading">
+      <div>
+        <p class="eyebrow">My implementation</p>
+        <h2 id="microscopy-pipeline">
+          From a noisy stack
+          <br />
+          to a spatial reconstruction.
+        </h2>
+      </div>
+      <p>
+        The data-science task was to turn thousands of images into a usable set
+        of locations. Each processing step makes an explicit choice about which
+        signal to retain.
+      </p>
+    </header>
+    <ol class="pipeline-grid">
+      {pipeline.map((step) => (
+        <li>
+          <p class="eyebrow">{step.label}</p>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+          <span class="tool-label">{step.tool}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="localization-detail">
+      <div class="processing-pair">
+        <figure>
+          <img
+            src="/media/microscopy/threshold.png"
+            alt="Thresholded experimental frame containing many bright binary regions."
+            width="599"
+            height="536"
+            loading="lazy"
+          />
+          <figcaption>After thresholding</figcaption>
+        </figure>
+        <span aria-hidden="true">→</span>
+        <figure>
+          <img
+            src="/media/microscopy/filtered-regions.png"
+            alt="Experimental binary frame after filtering: only a small number of isolated regions remain."
+            width="600"
+            height="536"
+            loading="lazy"
+          />
+          <figcaption>After area filtering</figcaption>
+        </figure>
+      </div>
+      <div>
+        <p class="eyebrow">Making localization explicit</p>
+        <h3>One retained region, one center.</h3>
+        <p>
+          The centroid is the mean position of the pixels in a binary region.
+          Its coordinates become one contribution to the reconstruction.
+        </p>
+        <p class="source-note">
+          Actual intermediate images from the presentation, slide 27. This
+          implementation uses geometric centroids, not Gaussian spot fitting.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="microscopy-results" aria-labelledby="microscopy-results">
+    <header class="section-heading">
+      <div>
+        <p class="eyebrow">Observed result</p>
+        <h2 id="microscopy-results">
+          Filaments emerge.
+          <br />
+          <em>The limitations remain visible.</em>
+        </h2>
+      </div>
+      <p>
+        The reconstruction reveals filament-like microtubule structures. This
+        was assessed visually against conventional fluorescence, with remaining
+        gaps, artifacts and drift considered in the interpretation.
+      </p>
+    </header>
+    <div class="result-pair">
+      <figure>
+        <div class="result-label">
+          <span class="eyebrow">Reference view</span>
+          <h3>Conventional fluorescence</h3>
+        </div>
+        <div class="image-stage">
+          <img
+            src="/media/microscopy/conventional.png"
+            alt="Conventional fluorescence image from the TIPE comparison, with dense and poorly separated bright structures."
+            width="777"
+            height="871"
+            loading="lazy"
+          />
+        </div>
+      </figure>
+      <figure>
+        <div class="result-label">
+          <span class="eyebrow">My reconstruction</span>
+          <h3>Accumulated localizations</h3>
+        </div>
+        <div class="image-stage">
+          <img
+            class="pixel-result"
+            src="/media/microscopy/reconstruction.png"
+            alt="Original Python reconstruction showing white branching microtubule filaments on a black background, with visible gaps and artifacts."
+            width="777"
+            height="871"
+            loading="lazy"
+          />
+        </div>
+      </figure>
+    </div>
+    <p class="source-note">
+      Original images from slide 31, shown in the orientation and proportions
+      used in the presentation. Qualitative comparison only; no calibrated
+      resolution gain was measured.
+    </p>
+    <div class="limits-grid">
+      <div>
+        <span class="eyebrow">Experimental stability</span>
+        <h3>Mechanical & thermal drift</h3>
+        <p>
+          Movement between frames shifts localizations and can broaden the
+          reconstructed structures.
+        </p>
+      </div>
+      <div>
+        <span class="eyebrow">Sampling</span>
+        <h3>Finite acquisition</h3>
+        <p>
+          15,000 frames leave uneven coverage. Repeated blinking also means
+          localizations are not a count of distinct molecules.
+        </p>
+      </div>
+      <div>
+        <span class="eyebrow">Measurement</span>
+        <h3>Labels & raster precision</h3>
+        <p>
+          Marker size affects apparent width; binary centroids and integer
+          rasterization limit positional detail.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .microscopy-overview {
+    --micro-ink: #315d54;
+    --micro-wash: #e3e8df;
+    --micro-line: #becabe;
+    margin-top: 2.5rem;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 3.2vw, 3.15rem);
+    line-height: 1.1;
+    margin: 0.75rem 0 1.2rem;
+  }
+  h2 em {
+    color: var(--micro-ink);
+    font-weight: 400;
+  }
+  h3 {
+    font: 500 1.1rem/1.3 var(--font-body);
+    margin: 0.6rem 0;
+    letter-spacing: -0.02em;
+  }
+  p {
+    font-size: 0.88rem;
+    line-height: 1.85;
+    color: var(--color-muted);
+  }
+  figure {
+    margin: 0;
+  }
+  a {
+    text-underline-offset: 4px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  .research-context {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 3rem;
+    padding: clamp(1.5rem, 3vw, 3rem);
+    background: var(--micro-wash);
+    border-top: 2px solid var(--micro-ink);
+    align-items: center;
+  }
+  .institutes {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    margin: 1.5rem 0 2rem;
+  }
+  .institutes a {
+    display: block;
+    text-decoration: none;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    color: var(--micro-ink);
+  }
+  .institutes strong {
+    display: block;
+    font: 400 2.4rem/1.2 var(--font-display);
+  }
+  .institutes a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .institutes a span {
+    display: block;
+    margin-top: 0.4rem;
+    font: 0.56rem/1.4 var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .institute-divider {
+    color: #7a9988;
+    font-size: 2.3rem;
+    font-weight: 200;
+  }
+  .research-copy p:last-child {
+    margin-bottom: 0;
+  }
+  .lab-photo img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+  }
+  .lab-photo figcaption {
+    font: 0.62rem/1.7 var(--font-label);
+    color: var(--color-muted);
+    margin-top: 0.7rem;
+  }
+  section + section {
+    margin-top: 3.5rem;
+  }
+  .section-heading {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    align-items: end;
+    margin-bottom: 1.3rem;
+  }
+  .section-heading h2 {
+    margin-bottom: 0.3rem;
+  }
+  .section-heading > p {
+    margin-bottom: 0.3rem;
+  }
+  .eyebrow {
+    font-size: 0.61rem;
+    color: var(--micro-ink);
+  }
+  .principle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.3rem;
+  }
+  .principle-grid figure {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--micro-line);
+  }
+  .principle-grid img {
+    width: 100%;
+    height: auto;
+  }
+  .principle-grid h3 {
+    margin-top: 1rem;
+  }
+  .principle-grid figcaption p {
+    font-size: 0.8rem;
+    margin: 0.5rem 0;
+  }
+  .source-note,
+  .model-note {
+    font-size: 0.65rem;
+    line-height: 1.8;
+    color: var(--color-muted);
+  }
+  .source-note a,
+  .model-note a {
+    color: var(--micro-ink);
+  }
+  .stochastic-model {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    column-gap: 2.5rem;
+    padding: 1.5rem 2rem 1rem;
+    background: var(--micro-wash);
+    margin-top: 1.7rem;
+  }
+  .stochastic-model h3 {
+    font: 400 1.7rem/1.2 var(--font-display);
+  }
+  .stochastic-model p:not(.eyebrow):not(.model-note) {
+    font-size: 0.8rem;
+  }
+  .state-diagram {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 1.3rem 0;
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font: 0.8rem var(--font-label);
+  }
+  .state i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid #6e8b79;
+    background: #61756a;
+  }
+  .state.on i {
+    background: #c2d58d;
+    box-shadow: 0 0 12px #9ca75a88;
+    border-color: #647445;
+  }
+  .state-arrows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font:
+      italic 1.1rem Georgia,
+      serif;
+    color: var(--micro-ink);
+  }
+  .math-explanation {
+    border-left: 1px solid var(--micro-line);
+    padding-left: 2rem;
+  }
+  math {
+    color: #244b42;
+    font-size: 1.22rem;
+    margin: 1rem 0;
+  }
+  .math-takeaway {
+    border-top: 1px solid var(--micro-line);
+    padding-top: 0.7rem;
+    margin-bottom: 0.3rem;
+  }
+  .model-note {
+    grid-column: 1/-1;
+    margin-top: 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--micro-line);
+  }
+  .pipeline-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+  .pipeline-grid li {
+    position: relative;
+    padding: 0.8rem 1rem 1rem;
+    background: #e8e6dc;
+    border-top: 2px solid #789785;
+    display: flex;
+    flex-direction: column;
+  }
+  .pipeline-grid li:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -1rem;
+    top: 47%;
+    color: var(--micro-ink);
+    z-index: 1;
+  }
+  .pipeline-grid p {
+    font-size: 0.78rem;
+  }
+  .pipeline-grid .eyebrow {
+    font-size: 0.6rem;
+  }
+  .pipeline-grid h3 {
+    margin: 0.2rem 0;
+  }
+  .tool-label {
+    margin-top: auto;
+    font: 0.57rem/1.6 var(--font-label);
+    color: var(--micro-ink);
+  }
+  .localization-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1.5rem 2rem;
+    border: 1px solid var(--micro-line);
+  }
+  .processing-pair {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.8rem;
+    align-items: center;
+  }
+  .processing-pair img {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: #050505;
+  }
+  .processing-pair figcaption {
+    font-size: 0.65rem;
+    margin-top: 0.4rem;
+    color: var(--color-muted);
+  }
+  .processing-pair > span {
+    color: var(--micro-ink);
+  }
+  .localization-detail p:not(.eyebrow):not(.source-note) {
+    font-size: 0.8rem;
+  }
+  .result-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .result-pair figure {
+    border: 1px solid var(--micro-line);
+    background: #e8e6dc;
+  }
+  .result-label {
+    padding: 1rem 1.5rem;
+  }
+  .result-label h3 {
+    margin: 0.4rem 0 0;
+  }
+  .image-stage {
+    background: #080b0b;
+    padding: 1.5rem;
+    display: grid;
+    place-items: center;
+    grid-template-rows: minmax(0, 1fr);
+    height: 310px;
+  }
+  .image-stage img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .pixel-result {
+    image-rendering: pixelated;
+  }
+  .limits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 1.7rem;
+  }
+  .limits-grid > div {
+    border-top: 1px solid var(--micro-line);
+    padding-top: 1rem;
+  }
+  .limits-grid p {
+    font-size: 0.8rem;
+    margin-bottom: 0;
+  }
+  @media (max-width: 1000px) {
+    .research-context {
+      grid-template-columns: 1fr 210px;
+      gap: 2rem;
+    }
+    .lab-photo img {
+      height: 290px;
+    }
+    .stochastic-model {
+      column-gap: 1.5rem;
+      padding-inline: 1.3rem;
+    }
+    .math-explanation {
+      padding-left: 1.5rem;
+    }
+    math {
+      font-size: 1.1rem;
+    }
+    .pipeline-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pipeline-grid li:nth-child(2)::after {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .research-context,
+    .section-heading,
+    .stochastic-model,
+    .localization-detail {
+      grid-template-columns: 1fr;
+      gap: 1.3rem;
+    }
+    .lab-photo {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: end;
+      gap: 1rem;
+    }
+    .lab-photo img {
+      height: 150px;
+    }
+    .institutes {
+      gap: 1rem;
+    }
+    .institutes strong {
+      font-size: 2rem;
+    }
+    .principle-grid,
+    .result-pair,
+    .limits-grid {
+      grid-template-columns: 1fr;
+    }
+    .principle-grid {
+      gap: 1.7rem;
+    }
+    .principle-grid img {
+      max-height: 250px;
+    }
+    .math-explanation {
+      padding: 1rem 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--micro-line);
+    }
+    .model-note {
+      margin-top: 0;
+    }
+    .pipeline-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .pipeline-grid li:not(:last-child)::after,
+    .pipeline-grid li:nth-child(2)::after {
+      display: block;
+      content: '↓';
+      top: auto;
+      bottom: -1.3rem;
+      left: 50%;
+    }
+    .localization-detail {
+      padding: 1.1rem;
+    }
+    .processing-pair img {
+      height: 140px;
+    }
+    .image-stage {
+      height: 290px;
+    }
+    .limits-grid {
+      gap: 1.4rem;
+    }
+    section + section {
+      margin-top: 2.5rem;
+    }
+  }
+</style>

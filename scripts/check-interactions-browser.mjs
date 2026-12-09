@@ -23,6 +23,7 @@ const ids = [
   'link-prediction',
   'visual-learning',
   'retail-forecasting',
+  'storm-microscopy',
 ];
 async function make(options = {}, setup) {
   const context = await browser.newContext({
@@ -145,7 +146,7 @@ try {
     if (width === 1440)
       await page.screenshot({ path: `${out}/reveal-1440x900.png` });
     await gallery(page);
-    assert.equal(await page.locator('.project-row').count(), 7);
+    assert.equal(await page.locator('.project-row').count(), 8);
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
@@ -222,7 +223,7 @@ try {
     report.layouts.push({
       width,
       height,
-      sevenProjects: true,
+      eightProjects: true,
       maxPlaying: await page.evaluate(() => window.__maxPlaying),
       modal: true,
       panels,
@@ -246,7 +247,7 @@ try {
       () => document.documentElement.dataset.panelsReady === 'true',
     );
     assert.equal(await page.locator('h1').count(), 1);
-    assert.equal(await page.locator('.project-row').count(), 7);
+    assert.equal(await page.locator('.project-row').count(), 8);
     assert.equal(await page.locator('.row-featured span').count(), 3);
     assert.equal(await page.locator('canvas').count(), 1);
     assert.equal(
@@ -267,7 +268,7 @@ try {
     if (width >= 1280) {
       assert(
         rows.every((r) => r.top >= 0 && r.bottom <= height),
-        'seven rows visible',
+        'eight rows visible',
       );
       for (const panel of projected) {
         assert(
@@ -343,7 +344,7 @@ try {
       for (let i = 0; i < 10; i++) {
         await page
           .locator('.project-row')
-          .nth(i % 7)
+          .nth(i % ids.length)
           .hover();
         await page.waitForTimeout(150);
       }
@@ -414,7 +415,7 @@ try {
   }
   report.scenarios.push(
     'index direct load / four viewports',
-    'seven orbital panels framed with seven native project links',
+    'eight orbital panels framed with eight native project links',
     'focus priority over hover',
     'hover leaves history and dialog unchanged',
     'active video priority',
@@ -528,7 +529,7 @@ try {
   await close(page);
   assert((await page.evaluate(() => window.__maxPlaying)) <= 2);
   report.scenarios.push(
-    'seven previews',
+    'eight previews',
     'native study links',
     'history back/forward',
     'reload selected preview',
@@ -690,7 +691,7 @@ try {
     await page.waitForFunction(
       () => document.querySelectorAll('canvas').length === 0,
     );
-    assert.equal(await page.locator('.row-title').count(), 7);
+    assert.equal(await page.locator('.row-title').count(), 8);
     assert.equal(
       await page
         .locator('.works-fallback')
@@ -724,7 +725,7 @@ try {
     ),
     false,
   );
-  assert.equal(await zoom.page.locator('.row-title').count(), 7);
+  assert.equal(await zoom.page.locator('.row-title').count(), 8);
   await zoom.page.locator('.row-title').last().scrollIntoViewIfNeeded();
   assert(await zoom.page.locator('.row-title').last().isVisible());
   await zoom.context.close();
@@ -736,7 +737,7 @@ try {
   const staticPage = await noJS.newPage();
   await staticPage.goto(base, { waitUntil: 'networkidle' });
   assert.equal(await staticPage.locator('[data-preview]:visible').count(), 0);
-  assert.equal(await staticPage.locator('.row-title').count(), 7);
+  assert.equal(await staticPage.locator('.row-title').count(), 8);
   assert.equal(await staticPage.locator('video[src]').count(), 0);
   await staticPage.locator(`[data-project-id="${ids[0]}"] .row-title`).click();
   await staticPage.waitForURL(`**/projects/${ids[0]}/`);

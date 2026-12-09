@@ -73,13 +73,13 @@ for (const [width, height] of [
   await page.screenshot({ path: `${out}/hero-${width}x${height}.png` });
   await gallery(page);
   const m = await metrics(page);
-  assert.equal(m.panels.length, 7);
+  assert.equal(m.panels.length, 8);
   assert.equal(m.overflow, false);
   assert.equal(m.canvasCount, 1);
   if (width === 1440)
     assert(
       m.panels.every((p) => p.top >= 0 && p.bottom <= height),
-      'all seven visible at 1440',
+      'all eight visible at 1440',
     );
   assert.equal(m.flags.panelsReady, 'true');
   await page.screenshot({
@@ -155,7 +155,7 @@ for (const kind of ['no-js', 'reduced-motion', 'no-webgl']) {
   await gallery(page);
   const m = await metrics(page);
   assert.equal(m.canvasCount, 0);
-  assert.equal(m.panels.length, 7);
+  assert.equal(m.panels.length, 8);
   assert.equal(m.posterOpacity, '1');
   assert.equal(
     await page
@@ -188,7 +188,7 @@ assert.equal(await page.locator(':focus').textContent(), 'Skip to content');
 await page.keyboard.press('Enter');
 assert.equal(await page.locator(':focus').getAttribute('id'), 'main');
 const reached = [];
-for (let i = 0; i < 32 && reached.length < 7; i++) {
+for (let i = 0; i < 32 && reached.length < 8; i++) {
   await page.keyboard.press('Tab');
   const active = await page.evaluate(() => {
     const e = document.activeElement;
@@ -203,7 +203,7 @@ for (let i = 0; i < 32 && reached.length < 7; i++) {
     assert.notEqual(active.outline, 'none');
   }
 }
-assert.equal(new Set(reached).size, 7, 'all project links reached by keyboard');
+assert.equal(new Set(reached).size, 8, 'all project links reached by keyboard');
 await gallery(page);
 const ids = await page
   .locator('.project-row')

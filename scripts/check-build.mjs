@@ -9,7 +9,7 @@ const origin = new URL(config.site).origin;
 const entries = (await readdir('src/content/projects')).filter((file) =>
   file.endsWith('.md'),
 );
-assert.equal(entries.length, 7, 'Expected seven source projects');
+assert.equal(entries.length, 8, 'Expected eight source projects');
 const projectRoutes = entries.map((file) => `/projects/${file.slice(0, -3)}/`);
 const expectedRoutes = [
   '/',

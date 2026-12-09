@@ -1,7 +1,7 @@
 # Shared portfolio scene — Works correction
 
 Both `/` and `/projects/` progressively enhance the same `ProjectsShowcase` and
-`ProjectRows`. Seven native title links remain available before any JavaScript. Once enhanced,
+`ProjectRows`. Eight native title links remain available before any JavaScript. Once enhanced,
 the entire project row opens its preview, including its title and category.
 Case studies and About load neither Three.js nor video players.
 
@@ -31,14 +31,14 @@ control; the next keyboard interaction makes the focus indicator visible again.
   starts during the reveal, before the project section fills the viewport.
 - `layout.ts`: deterministic world positions by project ID, own orientations,
   depths and scales on an elliptical orbit. Three featured panels are larger.
-  Panels have grown by about 50% and can overlap in depth. The seven native HTML
+  Panels have grown by about 50% and can overlap in depth. The eight native HTML
   links remain visible and independently usable. Compact screens use a tighter orbit.
 - `orbit.ts`: 90-second ambient revolution and damped shortest-arc focus targeting.
   Pointer/focus changes preserve velocity; targeted panels settle at the front.
 - `panel-material.ts`: derivative-aware mipmap filtering and a soft sampling kernel
   blur image faces while drifting. Focus and explicit previews use the sharp level.
   Frames, ground and HTML are never blurred. Video textures generate mipmaps.
-- `ground.ts`: indexed surface with normals, fine spatial grain/ripples, seven
+- `ground.ts`: indexed surface with normals, fine spatial grain/ripples, eight
   attenuated colored light contributions and edge fading.
 - `lighting.ts`: samples local precomputed sRGB video-color curves, converts to
   linear light and interpolates by currentTime. Accents serve as still fallbacks.
@@ -94,7 +94,7 @@ motion uses the static HTML fallback. No timer continues an invisible orbit.
 ## Fallbacks and resources
 
 A responsive picture of our own rendered scene is shown before textures are ready,
-without JS/WebGL, after context loss and with reduced motion. Seven links and the
+without JS/WebGL, after context loss and with reduced motion. Eight links and the
 Featured hierarchy survive. With JS, the dialog remains usable without WebGL.
 The mobile fallback retains the same dark exhibition and natural HTML list.
 Each desktop/tablet/mobile still has a 2× srcset candidate for Retina screens.

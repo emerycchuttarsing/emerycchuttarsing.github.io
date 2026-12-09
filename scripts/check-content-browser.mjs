@@ -15,6 +15,7 @@ const ids = [
   'link-prediction',
   'visual-learning',
   'retail-forecasting',
+  'storm-microscopy',
 ];
 const route = (id) => `/projects/${id}/`;
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -235,7 +236,7 @@ try {
   }
   await page.locator('.collection-links a[href="/projects/"]').click();
   await page.waitForURL(base + '/projects/');
-  assert.equal(await page.locator('.project-rows > li').count(), 7);
+  assert.equal(await page.locator('.project-rows > li').count(), 8);
   await page.goBack();
   await page.locator('.collection-links a[href="/#projects"]').click();
   await page.waitForURL(base + '/#projects');
@@ -249,10 +250,10 @@ try {
       bottom: e.getBoundingClientRect().bottom,
     })),
   );
-  assert.equal(panels.length, 7);
+  assert.equal(panels.length, 8);
   assert(
     panels.every((p) => p.top >= 0 && p.bottom <= 900),
-    'all seven projects and titles visible',
+    'all eight projects and titles visible',
   );
   await page.screenshot({ path: `${out}/gallery-1440x900.png` });
   report.navigation = {

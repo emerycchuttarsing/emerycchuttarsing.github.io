@@ -15,6 +15,7 @@ import TinyStoriesResults from '../../components/TinyStoriesResults.astro';
 import LinkPredictionOverview from '../../components/LinkPredictionOverview.astro';
 import VisualLearningOverview from '../../components/VisualLearningOverview.astro';
 import RetailForecastingOverview from '../../components/RetailForecastingOverview.astro';
+import MicroscopyOverview from '../../components/MicroscopyOverview.astro';
 import Prose from '../../components/Prose.astro';
 import ProjectResources from '../../components/ProjectResources.astro';
 import ProjectNavigation from '../../components/ProjectNavigation.astro';
@@ -40,6 +41,7 @@ const hasTinyOverview = project.id === 'tinystories-transformer';
 const hasLinkOverview = project.id === 'link-prediction';
 const hasVisualOverview = project.id === 'visual-learning';
 const hasRetailOverview = project.id === 'retail-forecasting';
+const hasMicroscopyOverview = project.id === 'storm-microscopy';
 const hasCustomOverview =
   hasSignatureExplainer ||
   hasHedgingOverview ||
@@ -47,7 +49,8 @@ const hasCustomOverview =
   hasTinyOverview ||
   hasLinkOverview ||
   hasVisualOverview ||
-  hasRetailOverview;
+  hasRetailOverview ||
+  hasMicroscopyOverview;
 const navigationHeadings = hasSignatureExplainer
   ? [
       {
@@ -160,7 +163,31 @@ const navigationHeadings = hasSignatureExplainer
                   },
                   ...headings,
                 ]
-              : headings;
+              : hasMicroscopyOverview
+                ? [
+                    {
+                      depth: 2,
+                      slug: 'imaging-for-research',
+                      text: 'Imagine & Pasteur',
+                    },
+                    {
+                      depth: 2,
+                      slug: 'stochastic-microscopy',
+                      text: 'The stochastic principle',
+                    },
+                    {
+                      depth: 2,
+                      slug: 'microscopy-pipeline',
+                      text: 'The image-processing pipeline',
+                    },
+                    {
+                      depth: 2,
+                      slug: 'microscopy-results',
+                      text: 'Results & limitations',
+                    },
+                    ...headings,
+                  ]
+                : headings;
 ---
 
 <BaseLayout title={project.data.title} description={project.data.summary}>
@@ -173,6 +200,7 @@ const navigationHeadings = hasSignatureExplainer
       { 'link-study': hasLinkOverview },
       { 'visual-study': hasVisualOverview },
       { 'retail-study': hasRetailOverview },
+      { 'microscopy-study': hasMicroscopyOverview },
     ]}
   >
     <a class="back-link" href="/projects/">
@@ -199,6 +227,8 @@ const navigationHeadings = hasSignatureExplainer
       <VisualLearningOverview />
     ) : hasRetailOverview ? (
       <RetailForecastingOverview />
+    ) : hasMicroscopyOverview ? (
+      <MicroscopyOverview />
     ) : (
       <ProjectFigure {...project.data.poster} />
     )}
@@ -228,6 +258,36 @@ const navigationHeadings = hasSignatureExplainer
   </article>
 </BaseLayout>
 <style>
+  .microscopy-study :global(.project-header h1) {
+    font-size: clamp(2.5rem, 4.7vw, 4.6rem);
+  }
+  .microscopy-study :global(.project-header .project-details) {
+    margin-top: 1.8rem;
+    gap: 2rem;
+  }
+  .microscopy-study .case-reading-layout {
+    margin-top: 2rem;
+    padding-top: 2rem;
+  }
+  .microscopy-study :global(.microscopy-evidence) {
+    margin-block: 1.5rem;
+    padding: 1rem 1.3rem;
+    border-block: 1px solid #becabe;
+    background: #e3e8df;
+  }
+  .microscopy-study :global(.microscopy-evidence summary) {
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: #315d54;
+  }
+  .microscopy-study :global(.microscopy-evidence p) {
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+  .microscopy-study :global(.microscopy-sources) {
+    font-size: 0.75rem;
+  }
+
   .retail-study :global(.project-header h1) {
     font-size: clamp(2.5rem, 4.7vw, 4.6rem);
   }

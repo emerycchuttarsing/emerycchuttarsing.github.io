@@ -46,7 +46,13 @@ const Heading = mode === 'index' ? 'h1' : 'h2';
     <ProjectRows projects={projects} />
     <p class="works-note">
       <span>Quantitative finance & machine learning</span>
-      <span>07 projects / 03 featured</span>
+      <span>
+        {String(projects.length).padStart(2, '0')} projects /{' '}
+        {String(
+          projects.filter((project) => project.data.featured).length,
+        ).padStart(2, '0')}{' '}
+        featured
+      </span>
     </p>
   </div>
   <div class="scene-media-sources" aria-hidden="true">

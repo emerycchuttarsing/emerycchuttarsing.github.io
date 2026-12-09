@@ -23,6 +23,7 @@ const ids = [
   'link-prediction',
   'tinystories-transformer',
   'retail-forecasting',
+  'storm-microscopy',
 ];
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
@@ -88,8 +89,8 @@ try {
     );
     const current = await state();
     const error = Math.atan2(
-      Math.sin(current.angle + (index / 7) * Math.PI * 2),
-      Math.cos(current.angle + (index / 7) * Math.PI * 2),
+      Math.sin(current.angle + (index / ids.length) * Math.PI * 2),
+      Math.cos(current.angle + (index / ids.length) * Math.PI * 2),
     );
     assert(Math.abs(error) < 0.001, 'active project faces forward');
     assert.equal(current.speed, 0, 'orbit settles to rest');
@@ -238,7 +239,7 @@ try {
       overflow: document.documentElement.scrollWidth > innerWidth,
       canvasCount: document.querySelectorAll('canvas').length,
     }));
-    assert.equal(layout.rows, 7);
+    assert.equal(layout.rows, 8);
     assert.equal(layout.overflow, false);
     assert.equal(layout.canvasCount, 1);
     report.layouts.push(layout);
@@ -251,7 +252,7 @@ try {
   await page.waitForFunction(
     () => document.querySelectorAll('canvas').length === 0,
   );
-  assert.equal(await page.locator('.row-title').count(), 7);
+  assert.equal(await page.locator('.row-title').count(), 8);
   await page.screenshot({
     path: `${out}/reduced-motion-mobile.png`,
     fullPage: true,

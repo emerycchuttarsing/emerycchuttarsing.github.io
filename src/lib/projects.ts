@@ -13,14 +13,9 @@ export async function getProjects(): Promise<Project[]> {
   const projects = (await getCollection('projects')).sort(
     (a, b) => a.data.order - b.data.order,
   );
-  // The first release has a fixed editorial scope, documented in BRIEF_AGENT_CODEUR.md.
-  if (
-    projects.length !== 7 ||
-    projects.filter((project) => project.data.featured).length !== 3
-  ) {
-    throw new Error(
-      'The portfolio must contain seven projects, including three featured projects.',
-    );
+  // Keep the three featured studies first; additional projects follow in order.
+  if (projects.filter((project) => project.data.featured).length !== 3) {
+    throw new Error('The portfolio must contain three featured projects.');
   }
   const ids = new Set<string>();
   for (const [index, project] of projects.entries()) {
@@ -33,7 +28,7 @@ export async function getProjects(): Promise<Project[]> {
       project.data.featured !== index < 3
     ) {
       throw new Error(
-        `Project order must be 1–7, with the three featured projects first: ${project.id}`,
+        `Project order must be consecutive, with the three featured projects first: ${project.id}`,
       );
     }
     if (!project.body?.trim()) {
