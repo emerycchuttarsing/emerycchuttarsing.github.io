@@ -33,7 +33,10 @@ export function createSelection(
       `${String(projects.indexOf(project) + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
     dialog.querySelector('[data-preview-category]')!.textContent =
       project.featured ? 'Featured research' : 'Further exploration';
-    dialog.querySelector('[data-preview-caption]')!.textContent =
+    const caption = dialog.querySelector<HTMLElement>(
+      '[data-preview-caption]',
+    )!;
+    caption.textContent =
       project.animation === 'bitcoin-price'
         ? 'Simulated Bitcoin price path · No market data.'
         : project.animation === 'hedge-rebalancing'
@@ -48,9 +51,8 @@ export function createSelection(
                   ? 'Four regions of a project satellite image · Original, Sobel edges and LBP texture.'
                   : project.animation === 'retail-demand'
                     ? 'Illustrative demand planning for AKO · Animated values are not model forecasts.'
-                    : project.video
-                      ? 'Conceptual motion study · No experimental results.'
-                      : 'Conceptual illustration · No experimental results.';
+                    : '';
+    caption.hidden = !caption.textContent;
     document.documentElement.classList.add('preview-open');
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;

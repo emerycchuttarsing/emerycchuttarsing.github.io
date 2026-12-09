@@ -60,6 +60,6 @@ for index in [177, 223, 273]:
     x, y = points[index]
     x, y = x*2.4, y*1.65+90
     parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="14" fill="none" stroke="#e9b780" stroke-width="1.4"/>')
-parts.extend(['<g fill="#bdc9bd" font-family="Arial,sans-serif" text-anchor="middle"><text x="480" y="546" font-size="18">INSTITUT IMAGINE · INSTITUT PASTEUR</text><text x="480" y="578" font-size="13" letter-spacing="2">PARIS / ILLUSTRATIVE LOCALIZATIONS</text></g>', '</svg>'])
+parts.extend(['<g fill="#bdc9bd" font-family="Arial,sans-serif" text-anchor="middle"><text x="480" y="546" font-size="18">INSTITUT IMAGINE · INSTITUT PASTEUR</text><text x="480" y="578" font-size="13" letter-spacing="2">PARIS</text></g>', '</svg>'])
 (OUT / 'cover.svg').write_text('\n'.join(parts))
 print('Generated three STORM diagrams and the gallery cover.')

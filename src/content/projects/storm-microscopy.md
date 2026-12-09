@@ -10,7 +10,7 @@ editorialStatus: 'reviewed'
 poster:
   src: /media/microscopy/cover.svg
   alt: 'Illustration of blurred fluorescent filaments resolving into individual localizations, with Institut Imagine and Institut Pasteur named below.'
-  caption: 'Conceptual illustration of sparse fluorescence localization; not an experimental measurement.'
+  caption: 'Fluorescence localization · Institut Imagine & Institut Pasteur, Paris.'
 accent: '#9fc5b0'
 context: 'Institut Imagine & Institut Pasteur, Paris · Sep 2021–May 2022'
 role: 'Individual TIPE project · Experiments with research teams'
